@@ -1,6 +1,6 @@
 # Lab 1.2 - Installing Xen
 
-## Task 1
+## Task 1: Check and enable VT-x / AMD-V
 
 ### Checking to see CPU virtualisation option is enabled
 
@@ -19,4 +19,7 @@ Verified that Virtualization is installed
 | **Processor (CPU)** | Intel Core i7-6700 @ 3.40 GHz |
 | **Memory (RAM)** | 16 GB (2 × 8 GB) DDR4-2133 MHz |
 | **Storage** | 256 GB SATA SSD |
-| **Graphics Card (GPU)** | TBD |
+| **Graphics Card (GPU)** | NVIDIA Quadro M2000 |
+
+## Task 2: Install the base system
+
