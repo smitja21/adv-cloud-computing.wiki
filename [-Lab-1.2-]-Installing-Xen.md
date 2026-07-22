@@ -11,3 +11,12 @@
 <img alt="image" src="https://github.com/user-attachments/assets/9623da8b-6316-49d4-b565-0b83366ee274" />
 
 Verified that Virtualization is installed
+
+| **Component** | **Specification** |
+|---------------|-------------------|
+| **Model** | Dell Precision Tower 3620 |
+| **Service Tag** | 9FK31H2 |
+| **Processor (CPU)** | Intel Core i7-6700 @ 3.40 GHz |
+| **Memory (RAM)** | 16 GB (2 × 8 GB) DDR4-2133 MHz |
+| **Storage** | 256 GB SATA SSD |
+| **Graphics Card (GPU)** | TBD |
