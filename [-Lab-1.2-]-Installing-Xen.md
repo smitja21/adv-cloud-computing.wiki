@@ -51,3 +51,18 @@ Confirmed networking was working
 
 Before state so we could contrast later on
 
+## Task 4: Verify the inversion
+
+<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/7d52834c-ecdd-443d-b6d9-d9a1023cf5a6" />
+
+| Question / Command | Before Xen (Bare Metal) | After Xen (Domain-0) | Notes & Differences |
+| :--- | :--- | :--- | :--- |
+| **`sudo xl list`** | N/A | `Domain-0` (ID: 0, Mem: 15924 MiB, VCPUs: 8) | **Domain-0 appears:** Linux is now running as Guest #0 under the Xen Hypervisor. |
+| **`sudo xl info \| head -n 25`** | N/A | Shows host `samjoshprecision`, Xen 4.11.4-pre, 8 CPUs, total memory 16275 MiB | Displays the underlying Xen hypervisor details and hardware topology. |
+| **`uname -r`** | `5.4.0-216-generic` | `5.4.0-216-generic` | **Same kernel string:** The Linux kernel version is identical, but it is now booted as a PV/PVH dom0 kernel loaded by Xen (GRUB booted Xen first, then Xen booted Linux). |
+| **`free -h`** (Total Mem) | `15Gi` | `15Gi` | Total allocated memory to dom0 remains effectively identical (`15Gi`). |
+| **`free -h`** (Used Mem) | `211Mi` | `215Mi` | Slightly higher memory usage (~4MiB increase). |
+| **`free -h`** (Free Mem) | `14Gi` | `14Gi` | Unused RAM remains at `14Gi`. |
+| **`free -h`** (Buff/Cache) | `384Mi` | `299Mi` | Buffer/Cache dropped slightly from `384Mi` to `299Mi`. |
+| **`free -h`** (Available) | `15Gi` | `14Gi` | Available memory shows `14Gi` post-Xen vs `15Gi` pre-Xen due to buffer changes and minor Xen overhead. |
+| **`sudo xl dmesg \| grep -i "Xen version"`** | N/A (Linux `dmesg` gave no output) | `(XEN) Xen version 4.11.4-pre (...)` | Confirms the Xen hypervisor binary itself loaded before Linux. |
