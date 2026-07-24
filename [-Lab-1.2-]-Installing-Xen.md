@@ -33,7 +33,7 @@ Confirmed networking was working
 
 ## Task 3: Install the hypervisor
 
-<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/acaf35cb-dd70-4097-afbb-fb588d3ae19d" />
+<img alt="image" src="https://github.com/user-attachments/assets/acaf35cb-dd70-4097-afbb-fb588d3ae19d" />
 
 | Command | Metric / Key | Value |
 | :--- | :--- | :--- |
@@ -53,7 +53,7 @@ Before state so we could contrast later on
 
 ## Task 4: Verify the inversion
 
-<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/7d52834c-ecdd-443d-b6d9-d9a1023cf5a6" />
+<img alt="image" src="https://github.com/user-attachments/assets/7d52834c-ecdd-443d-b6d9-d9a1023cf5a6" />
 
 | Question / Command | Before Xen (Bare Metal) | After Xen (Domain-0) | Notes & Differences |
 | :--- | :--- | :--- | :--- |
