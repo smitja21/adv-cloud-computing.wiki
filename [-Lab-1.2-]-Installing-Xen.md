@@ -31,3 +31,23 @@ Set main OS to 50GB
 
 Confirmed networking was working
 
+## Task 3: Install the hypervisor
+
+<img width="1920" height="1440" alt="image" src="https://github.com/user-attachments/assets/acaf35cb-dd70-4097-afbb-fb588d3ae19d" />
+
+| Command | Metric / Key | Value |
+| :--- | :--- | :--- |
+| **uname -r** | Kernel Version | `5.4.0-216-generic` |
+| **free -h** | Total RAM | `15Gi` |
+| | Used RAM | `211Mi` |
+| | Free RAM | `14Gi` |
+| | Shared RAM | `1.0Mi` |
+| | Buff/Cache | `384Mi` |
+| | Available RAM | `15Gi` |
+| | Total Swap | `4.0Gi` |
+| | Used Swap | `0B` |
+| | Free Swap | `4.0Gi` |
+| **sudo dmesg \| grep -i hypervisor** | Output | *(empty / no hypervisor detected)* |
+
+Before state so we could contrast later on
+
