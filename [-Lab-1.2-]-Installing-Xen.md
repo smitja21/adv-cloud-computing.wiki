@@ -6,11 +6,11 @@
 
 1. Booted into BIOS via F2
 
-2. Went into Virtualization Support - Virtualization
+2. Went into Virtualization Support - Virtualisation
 
 <img alt="image" src="https://github.com/user-attachments/assets/9623da8b-6316-49d4-b565-0b83366ee274" />
 
-Verified that Virtualization is installed
+Verified that Virtualisation is installed
 
 | **Component** | **Specification** |
 |---------------|-------------------|
@@ -22,4 +22,12 @@ Verified that Virtualization is installed
 | **Graphics Card (GPU)** | NVIDIA Quadro M2000 |
 
 ## Task 2: Install the base system
+
+<img alt="image" src="https://github.com/user-attachments/assets/12f0a2a6-227b-4026-a081-cbcd0ed31987" />
+
+Set main OS to 50GB
+
+<img width alt="image" src="https://github.com/user-attachments/assets/7ad2ac89-5f08-434d-8db3-ddfa96238997" />
+
+Confirmed networking was working
 
