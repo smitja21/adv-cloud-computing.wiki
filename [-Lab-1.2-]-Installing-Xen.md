@@ -66,3 +66,13 @@ Before state so we could contrast later on
 | **`free -h`** (Buff/Cache) | `384Mi` | `299Mi` | Buffer/Cache dropped slightly from `384Mi` to `299Mi`. |
 | **`free -h`** (Available) | `15Gi` | `14Gi` | Available memory shows `14Gi` post-Xen vs `15Gi` pre-Xen due to buffer changes and minor Xen overhead. |
 | **`sudo xl dmesg \| grep -i "Xen version"`** | N/A (Linux `dmesg` gave no output) | `(XEN) Xen version 4.11.4-pre (...)` | Confirms the Xen hypervisor binary itself loaded before Linux. |
+
+## Task 6: Get acquainted with xl
+
+| Command | Key Values Captured from Screen | Observation 1 (Journal) | Observation 2 (Journal) |
+| :--- | :--- | :--- | :--- |
+| **`sudo xl info`** | • `xen_caps`: `xen-3.0-x86_64 xen-3.0-x86_32p hvm-3.0-x86_32 hvm-3.0-x86_32p hvm-3.0-x86_64`<br>• `virt_caps`: `hvm hvm_directio`<br>• `xen_scheduler`: `credit`<br>• `total_memory`: `16275` MiB<br>• `free_memory`: `128` MiB<br>• `nr_cpus`: `8` (4 cores / 2 threads) | The `xen_caps` line lists both `xen-3.0` (PV) and `hvm-3.0` (HVM), confirming this host natively supports both Para-Virtualization and Hardware-assisted Virtualization. | The host detects 8 logical CPUs and 16,275 MiB total RAM, using Xen's default `credit` scheduler with 128 MiB unallocated host memory remaining. |
+| **`sudo xl list -l`** | *(Not run on terminal yet)* | Outputs the complete low-level JSON/S-expression representation of Domain-0 as configured by Xen at boot time (`domain_config`, `c_info`, `b_info`). | Displays Dom0's specific resource parameters, including `max_memkb`, `target_memkb`, and virtual CPU binding (`vcpus`). |
+| **`sudo xl uptime`** | *(Not run yet — `xl list` showed Dom0 state time as 49.3s)* | Displays a clean overview of each active domain alongside its running time formatted in days, hours, minutes, and seconds. | Demonstrates that Xen tracks VM uptime independently from Dom0’s internal Linux uptime counter. |
+| **`sudo xl sched-credit`** | • Scheduler Type: `credit`<br>• Default Weight: `256` *(standard)* | Confirms Dom0's CPU scheduling is managed by Xen's `credit` scheduler using an assigned weight (typically `256`) and cap (`0` / uncapped). | Weight determines Dom0's proportional CPU allocation relative to guest VMs under heavy CPU contention. |
+| **`sudo xentop`** | *(Not run on terminal yet)* | Provides a dynamic, `top`-like interface displaying live CPU percentage, memory allocation, network interfaces (VIFs), and disk I/O per domain. | Shows that Dom0 currently holds almost the entirety of system RAM (~15.5 GB), which will require dynamic memory ballooning when launching guest domains. |
