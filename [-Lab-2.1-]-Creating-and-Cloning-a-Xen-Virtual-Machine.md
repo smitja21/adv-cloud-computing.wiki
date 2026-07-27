@@ -30,3 +30,71 @@ sam_josh@samjoshprecision:~$ sudo lvs
 sam_josh@samjoshprecision:~$ ls -l /dev/ubuntu-vg/lab2_1_vol
 lrwxrwxrwx 1 root root 7 Jul 27 22:33 /dev/ubuntu-vg/lab2_1_vol -> ../dm-1
 ```
+
+## Task 2: Get the Ubuntu installer kernel and initrd
+
+<img width="911" height="237" alt="image" src="https://github.com/user-attachments/assets/8445ddbc-fa7b-4cca-9445-0dfc8f6f194e" />
+Creating directory and downloading
+
+<img width="473" height="98" alt="image" src="https://github.com/user-attachments/assets/67c7de1a-78fb-439d-9479-1e16f39baed5" />
+Files are present
+
+## 1.3 Write the installer configuration file
+
+```
+sam_josh@samjoshprecision:/etc/xen$ cat lab2_1vm.cfg
+# =====================================================================
+# Example PV Linux guest configuration
+# =====================================================================
+#
+# This is a fairly minimal example of what is required for a
+# Paravirtualised Linux guest. For a more complete guide see xl.cfg(5)
+
+# Guest name
+name = "lab2 1vm"
+
+# 128-bit UUID for the domain as a hexadecimal number.
+# Use "uuidgen" to generate one if required.
+# The default behavior is to generate a new UUID each time the guest is started.
+#uuid = "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+
+# Kernel image to boot
+kernel = "/var/lib/xen/images/ubuntu-netboot/trusty/vmlinuz"
+
+# Ramdisk (optional)
+ramdisk = "/var/lib/xen/images/ubuntu-netboot/trusty/initrd.gz"
+
+# Kernel command line options
+extra = "root=/dev/xvda1"
+
+# Initial memory allocation (MB)
+memory = 1024
+
+# Maximum memory (MB)
+# If this is greater than `memory' then the slack will start ballooned
+# (this assumes guest kernel support for ballooning)
+#maxmem = 512
+
+# Number of VCPUS
+vcpus = 1
+
+# Network devices
+# A list of 'vifspec' entries as described in
+# docs/misc/xl-network-configuration.markdown
+vif = [ '' ]
+
+# Disk Devices
+# A list of `diskspec' entries as described in
+# docs/misc/xl-disk-configuration.txt
+disk = [ '/dev/ubuntu-vg/lab2_1_vol,raw,xvda,rw' ]
+```
+
+## Task 3: Create /etc/xen/lab1 2-install.cfg
+
+<img width="953" height="342" alt="image" src="https://github.com/user-attachments/assets/060f139b-dc4e-42bc-ac22-eb928421a699" />
+
+**Was Renamed to /etc/xen/lab2_1vm.cfg**
+
+<img width="804" height="59" alt="image" src="https://github.com/user-attachments/assets/f97608b2-82c8-4642-93c4-11d1239f05a4" />
+
+## Task 4: Run the installer as a guest domain
