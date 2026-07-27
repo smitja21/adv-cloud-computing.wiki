@@ -16,13 +16,16 @@ sam_josh@samjoshprecision:~$ sudo lvcreate -L 10G -n lab2_1_vol /dev/ubuntu-vg
   Logical volume "lab2_1_vol" created.
 ```
 
-```
+
 ### This will give us a volume named lab2_1_vol.
+
 ```
 sam_josh@samjoshprecision:~$ sudo lvs
   LV         VG        Attr       LSize  Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
   lab2_1_vol ubuntu-vg -wi-a----- 10.00g
   ubuntu-lv  ubuntu-vg -wi-ao---- 50.00g
+````
+
 ```
 sam_josh@samjoshprecision:~$ ls -l /dev/ubuntu-vg/lab2_1_vol
 lrwxrwxrwx 1 root root 7 Jul 27 22:33 /dev/ubuntu-vg/lab2_1_vol -> ../dm-1
