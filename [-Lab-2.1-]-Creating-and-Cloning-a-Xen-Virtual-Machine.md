@@ -160,3 +160,5 @@ Updated and then upgraded, nothing was needed for the upgrade.
 Then was shutdown
 
 `sudo xl shutdown lab2_1vm`
+
+# Part 3 — Create copy-on-write clone volumes
