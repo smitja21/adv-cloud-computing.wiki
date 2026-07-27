@@ -119,4 +119,44 @@ Completed and we had to use the destroy command
 
 <img width="567" height="93" alt="image" src="https://github.com/user-attachments/assets/898428cc-5e35-4c02-8623-6cc81f35a61e" />
 
+## Task 5: Write the real configuration file
 
+Updated config file: /etc/xen/lab2_1vm.cfg
+
+```
+# ---- lab2_1vm.cfg : the finished guest ----
+
+name   = "lab2_1vm"
+memory = 1024
+vcpus  = 1
+
+# boot the guest's OWN kernel, found by reading its GRUB config
+bootloader = "/usr/lib/xen-4.11/bin/pygrub"
+
+disk = ['phy:/dev/ubuntu-vg/lab2_1_vol,xvda,w']
+
+vif = ['mac=00:16:3e:00:00:aa,bridge=xenbr0']
+
+on_poweroff = 'destroy'
+on_reboot   = 'restart'
+on_crash    = 'restart'
+```
+## Task 6: Start it and log in
+
+<img width="606" height="358" alt="image" src="https://github.com/user-attachments/assets/cf92331a-e7d1-4b57-bb17-5f52954d4bba" />
+
+Confirmed we were able to login
+
+<img width="708" height="431" alt="image" src="https://github.com/user-attachments/assets/2bac433d-bb9a-4117-a692-784ef2680ac5" />
+
+Confirmed is healthy virtual domain
+
+# Part 2 — Finalise the base image
+
+<img width="550" height="350" alt="image" src="https://github.com/user-attachments/assets/bc3e54f1-a12e-4b32-97ee-0f87d1b99e2e" />
+
+Updated and then upgraded, nothing was needed for the upgrade.
+
+Then was shutdown
+
+`sudo xl shutdown lab2_1vm`
