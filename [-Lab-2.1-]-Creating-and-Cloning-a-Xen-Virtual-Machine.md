@@ -98,3 +98,14 @@ disk = [ '/dev/ubuntu-vg/lab2_1_vol,raw,xvda,rw' ]
 <img width="804" height="59" alt="image" src="https://github.com/user-attachments/assets/f97608b2-82c8-4642-93c4-11d1239f05a4" />
 
 ## Task 4: Run the installer as a guest domain
+
+<img width="931" height="457" alt="image" src="https://github.com/user-attachments/assets/58042c58-bd55-4c8e-8680-c272a5875ab5" />
+
+When we went to create it, the disk failed as we created `lab2_1_vol` not `lab1_2_vol`
+`disk = ['phy:/dev/ubuntu-vg/lab2_1_vol,xvda,w']`
+Modified the line above
+
+<img width="929" height="377" alt="image" src="https://github.com/user-attachments/assets/cba08449-738f-481b-b6d4-ce4cac7bbe79" />
+
+Fix worked!
+
