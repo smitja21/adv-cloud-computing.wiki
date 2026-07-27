@@ -15,8 +15,6 @@ sam_josh@samjoshprecision:~$ sudo vgs
 sam_josh@samjoshprecision:~$ sudo lvcreate -L 10G -n lab2_1_vol /dev/ubuntu-vg
   Logical volume "lab2_1_vol" created.
 ```
-
-
 ### This will give us a volume named lab2_1_vol.
 
 ```
@@ -108,4 +106,17 @@ Modified the line above
 <img width="929" height="377" alt="image" src="https://github.com/user-attachments/assets/cba08449-738f-481b-b6d4-ce4cac7bbe79" />
 
 Fix worked!
+
+student user was created and we just followed the generic steps for install.
+
+<img width="573" height="237" alt="image" src="https://github.com/user-attachments/assets/042bf953-f404-4e74-be60-83fa0486f978" />
+
+We let the install use the entire disk. 
+
+<img width="739" height="407" alt="image" src="https://github.com/user-attachments/assets/2ced2d72-02db-4690-82e9-cb2a9347a0d8" />
+
+Completed and we had to use the destroy command
+
+<img width="567" height="93" alt="image" src="https://github.com/user-attachments/assets/898428cc-5e35-4c02-8623-6cc81f35a61e" />
+
 
