@@ -196,6 +196,131 @@ on_reboot   = 'restart'
 on_crash    = 'restart'
 ```
 
+## Task 10: Launch the clones
 
+<img width="596" height="156" alt="image" src="https://github.com/user-attachments/assets/6ba3105c-12ae-48f5-89da-4165c8803985" />
 
+<img width="447" height="159" alt="image" src="https://github.com/user-attachments/assets/8639633d-2b8b-48d3-a5d2-2fe211465459" />
 
+Reports the full base size, not the 1 GB snapshot
+
+# Part 5 — The identity problem, and how to fix it
+
+## Task 11: Individualise each clone
+
+<img width="550" height="283" alt="image" src="https://github.com/user-attachments/assets/06f3cef0-dcf8-445d-81c9-3509868f1266" />
+
+Clone1, Sam worked on Clone2
+
+<img width="795" height="400" alt="image" src="https://github.com/user-attachments/assets/1bae054e-ce93-49c0-9d9e-bf58d5a0c581" />
+
+Clone 1 Verfication
+
+<img width="551" height="434" alt="image" src="https://github.com/user-attachments/assets/1aebd65a-1713-4006-818c-763ee9f8320e" />
+
+Clone 2 Verification
+
+**Reflection**
+
+Before cloning a VM, the base image should be generalised by removing unique system data.
+
+- SSH host keys – Prevents all clones sharing the same SSH identity and avoids host key warnings.
+- Machine ID – Ensures each system has a unique identifier and avoids service conflicts.
+- DHCP leases – Prevents IP address conflicts by forcing each clone to request a new lease.
+- Shell history – Removes previous user commands and protects sensitive information.
+- Log files – Gives each clone clean logs for easier troubleshooting.
+
+# Part 6 — Automate it
+
+## Task 12: Write a clone-and-launch script
+
+<img width="838" height="457" alt="image" src="https://github.com/user-attachments/assets/168fa88e-190e-4a95-a0b8-011441600d7b" />
+
+Copied script into directory
+
+<img width="540" height="28" alt="image" src="https://github.com/user-attachments/assets/9c906844-8ea0-4552-8057-c62e475cc887" />
+
+Made executable
+
+<img width="635" height="299" alt="image" src="https://github.com/user-attachments/assets/25d071f7-12a7-4335-9e16-879bbf4eb166" />
+
+Used Claude to create the script and ran it
+
+Script:
+
+```
+#!/bin/bash
+# =====================================================================
+# clone-guest.sh — snapshot the base image and launch a new clone guest.
+#
+# Usage:
+#   sudo clone-guest.sh NAME NN
+#     NAME  = name for the new clone (e.g. clone3)
+#     NN    = last MAC octet, two hex digits (e.g. 03)
+#
+# Example:
+#   sudo clone-guest.sh clone3 03
+#
+# After the guest is up, individualise it by hand (Task 11):
+#   sudo xl console NAME
+# =====================================================================
+
+set -euo pipefail
+
+# ---- fixed settings: edit these to match your Lab 2.1 setup ----
+VG="ubuntu-vg"                       # volume group name (from `vgs`)
+BASE_VOL="lab2_1_vol"                # frozen base volume created in Part 1/2
+BASE_CFG="/etc/xen/lab2_1vm.cfg"     # finished guest config from Task 5
+XEN_DIR="/etc/xen"
+SNAP_SIZE="1G"
+
+# ---- must run on dom0, as root ----
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Error: run this with sudo (e.g. sudo $0 NAME NN)." >&2
+    exit 1
+fi
+if ! command -v xl >/dev/null 2>&1 || ! command -v lvcreate >/dev/null 2>&1; then
+    echo "Error: xl and/or lvcreate not found. This script must run in dom0, not inside a guest." >&2
+    exit 1
+fi
+
+# ---- argument check ----
+if [ "$#" -ne 2 ]; then
+    echo "Usage: sudo $0 NAME NN   (NN = last MAC octet, e.g. 03)"
+    exit 1
+fi
+
+NAME="$1"
+OCTET="$2"
+CFG="${XEN_DIR}/${NAME}.cfg"
+MAC="00:16:3e:00:00:${OCTET}"
+
+if [ -e "/dev/${VG}/${NAME}" ]; then
+    echo "Error: logical volume ${NAME} already exists in ${VG}." >&2
+    echo "Remove it first: sudo xl destroy ${NAME}; sudo lvremove -y /dev/${VG}/${NAME}" >&2
+    exit 1
+fi
+
+echo "==> Loading dm-snapshot module"
+modprobe dm-snapshot
+
+echo "==> Creating ${SNAP_SIZE} snapshot '${NAME}' from origin '${BASE_VOL}'"
+lvcreate -s -L "${SNAP_SIZE}" -n "${NAME}" "/dev/${VG}/${BASE_VOL}"
+
+echo "==> Writing ${CFG} from ${BASE_CFG}"
+cp "${BASE_CFG}" "${CFG}"
+
+# Update name, disk, and MAC in the new config (Task 9's edits, automated)
+sed -i "s|^name.*=.*|name   = \"${NAME}\"|" "${CFG}"
+sed -i "s|^memory.*=.*|memory = 512|" "${CFG}"
+sed -i "s|^disk.*=.*|disk   = ['phy:/dev/${VG}/${NAME},xvda,w']|" "${CFG}"
+sed -i "s|^vif.*=.*|vif    = ['mac=${MAC},bridge=xenbr0']|" "${CFG}"
+
+echo "==> Starting guest '${NAME}'"
+xl create "${CFG}"
+
+echo "==> Done. '${NAME}' is running."
+echo "    Check with:   sudo xl list"
+echo "    Log in with:  sudo xl console ${NAME}"
+echo "    Then individualise it by hand (Task 11): hostname, machine-id, SSH host keys, reboot."
+```
