@@ -324,3 +324,30 @@ echo "    Check with:   sudo xl list"
 echo "    Log in with:  sudo xl console ${NAME}"
 echo "    Then individualise it by hand (Task 11): hostname, machine-id, SSH host keys, reboot."
 ```
+
+## Task 12 Reflection
+
+### Effort saved / expensive step
+Each clone skips ~95%+ of Part 1's effort. The expensive step was the interactive
+OS install (Task 4) — everything else (LVM commands, editing configs) takes
+seconds; the install takes many minutes and needs a human present.
+
+### Updating a shared base image
+Never boot the production base directly. Snapshot it, patch the snapshot, test
+it, then promote it to a new versioned base (`lab2_1_vol-v2`) rather than
+overwriting the original. Roll new clones onto the new version incrementally;
+keep the old version so you can fall back if it's broken.
+
+### Mapping onto cloud image launch
+
+| Lab step                              | Cloud equivalent                                                   |
+|----------------------------------------|---------------------------------------------------------------------|
+| Task 1–2 — LVM volume, installer kernel | Boot-disk provisioning; one-time OS install baked into the image    |
+| Task 3–6 — config, install, pygrub      | Building the machine image (done once, by whoever maintains it)     |
+| Part 2 — patch and freeze               | Golden-image pipeline                                               |
+| Part 3 — `lvcreate -s` snapshot         | Copy-on-write instantiation — the "seconds" part                    |
+| Part 4 — per-clone config, `xl create`  | Instance launch parameters                                          |
+| Part 5 — hostname/machine-id/SSH keys   | **cloud-init**, run automatically on first boot from instance metadata |
+
+Cloud does Tasks 1–6 once at image-build time, then repeats only Part 3–4 per
+instance — that's why it's fast. Part 5 is what cloud-init automates.
