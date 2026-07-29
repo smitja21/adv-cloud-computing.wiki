@@ -162,3 +162,17 @@ Then was shutdown
 `sudo xl shutdown lab2_1vm`
 
 # Part 3 — Create copy-on-write clone volumes
+
+## Task 8: Snapshot the base volume twice
+
+<img width="733" height="112" alt="image" src="https://github.com/user-attachments/assets/a2b162ff-e26c-41a2-8bf7-724ad8a7c1ae" />
+
+# Part 4 — Create and launch two new guests
+
+## Task 9: Write per-clone configuration files
+
+<img width="615" height="45" alt="image" src="https://github.com/user-attachments/assets/866819dd-6c52-454f-9d1b-b280a4d9776b" />
+
+Copied main config for clones
+
+
