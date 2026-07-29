@@ -175,4 +175,27 @@ Then was shutdown
 
 Copied main config for clones
 
+Edited config, repeated for clone 2
+
+```
+# ---- clone1.cfg : the finished guest ----
+
+name   = "clone1"
+memory = 512
+vcpus  = 1
+
+# boot the guest's OWN kernel, found by reading its GRUB config
+bootloader = "/usr/lib/xen-4.11/bin/pygrub"
+
+disk = ['phy:/dev/ubuntu-vg/clone1,xvda,w']
+
+vif = ['mac=00:16:3e:00:01:aa,bridge=xenbr0']
+
+on_poweroff = 'destroy'
+on_reboot   = 'restart'
+on_crash    = 'restart'
+```
+
+
+
 
