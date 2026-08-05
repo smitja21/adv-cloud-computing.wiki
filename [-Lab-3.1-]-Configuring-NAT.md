@@ -139,4 +139,96 @@ Set config as above
 
 Applied config
 
+## Task 7: Prove the path works, layer by layer
 
+<img width="238" height="77" alt="image" src="https://github.com/user-attachments/assets/cd8eaa6e-e2c1-4943-a924-15bd3ed6199d" />
+
+Found issue that had to use OP addresses
+
+<img width="476" height="222" alt="image" src="https://github.com/user-attachments/assets/c6c16981-ee0f-4d75-8432-03585758e77d" />
+
+## Task 8: Revert the changes
+
+<img width="619" height="256" alt="image" src="https://github.com/user-attachments/assets/8431d780-abd8-4752-b8e5-729de7ab7b5b" />
+
+Reverted change to netplan to enable bridge again
+
+<img width="484" height="26" alt="image" src="https://github.com/user-attachments/assets/811b0bf0-6eeb-4201-ba3c-61b6137d622f" />
+
+<img width="581" height="386" alt="image" src="https://github.com/user-attachments/assets/86a23802-cfb1-483e-9ab7-bd38e4ad97a0" />
+
+Reverted guest config
+
+<img width="646" height="94" alt="image" src="https://github.com/user-attachments/assets/d960610d-99cf-4e83-8b61-494aaecc1a46" />
+
+Reverted ip tables
+
+<img width="685" height="225" alt="image" src="https://github.com/user-attachments/assets/e26bf02c-d79f-4b25-8a44-cc53edf4551c" />
+
+I had destroyed the previous one, recreated to see if all is working as should before today.
+
+<img width="640" height="168" alt="image" src="https://github.com/user-attachments/assets/8d836d29-513a-4cf0-9b86-9033414dbe56" />
+
+Guess 1 works as expected off the bridge
+
+##
+
+## Wrap-up and Reflection
+
+### 1. Bridging vs NAT
+
+**How does a guest get its address?**
+- **Bridging:**
+- **NAT:**
+
+**Is the guest reachable from the LAN?**
+- **Bridging:**
+- **NAT:**
+
+**Where does the security boundary sit?**
+- **Bridging:**
+- **NAT:**
+
+**When would you deliberately choose each?**
+- **Bridging:**
+- **NAT:**
+
+---
+
+### 2. IP Forwarding vs NAT
+
+**What does enabling IP forwarding do?**
+
+> _Your answer:_
+
+**What does the NAT (MASQUERADE) rule do?**
+
+> _Your answer:_
+
+**Why is IP forwarding alone not enough for a guest with a private IP address to access the internet?**
+
+> _Your answer:_
+
+---
+
+### 3. NAT as a Security Default
+
+**Why is outbound-only NAT a useful security default?**
+
+> _Your answer:_
+
+**What must you deliberately configure to make a service inside a NATed guest accessible from outside?**
+
+> _Your answer:_
+
+---
+
+### 4. Security Boundary in dom0
+
+**Why is the masquerade (NAT) rule configured in dom0 instead of inside the guest?**
+
+> _Your answer:_
+
+**Why is enforcing the security boundary below the guest stronger than relying on a firewall running inside the guest?**
+
+> _Your answer:_
