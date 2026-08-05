@@ -96,8 +96,17 @@ Made script executable
 
 Modified clone1 config so that it uses the script in vif line
 
-<img width="589" height="63" alt="image" src="https://github.com/user-attachments/assets/74cb5c2d-7e1c-4e11-bfff-62f1c2e42b6b" />
+<img width="785" height="126" alt="image" src="https://github.com/user-attachments/assets/34b42f9e-d344-412d-8b80-65d4c7ec7e31" />
 
-To start the guest had to create the volume
+Had to recreate lv because it had been removed previously
+
+<img width="664" height="112" alt="image" src="https://github.com/user-attachments/assets/32f62786-e787-49f0-86f0-169eb7e2d6a7" />
+
+Created vm
+
+<img width="544" height="151" alt="image" src="https://github.com/user-attachments/assets/dc5b8bc0-4cf8-41ca-9736-dbefd7433d12" />
+
+attached using `sudo xl console clone1`
+
 
 
