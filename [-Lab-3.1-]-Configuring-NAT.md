@@ -108,5 +108,35 @@ Created vm
 
 attached using `sudo xl console clone1`
 
+## Task 6: Set a static address in the guest
+
+```
+student@lab2:~$ cat /etc/netplan/01-netcfg.yaml
+# This file describes the network interfaces available on your system
+# For more information, see netplan(5).
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eth0:
+      dhcp4: no
+      addresses:
+        - 192.168.5.2/24
+      routes:
+        - to: 0.0.0.0/0
+          via: 192.168.5.1
+      nameservers:
+        addresses:
+          - 192.168.5.1
+          - 1.1.1.1
+```
+
+<img width="541" height="312" alt="image" src="https://github.com/user-attachments/assets/92c46f24-f8b0-4a2c-93ab-4a40f0524386" />
+
+Set config as above
+
+<img width="277" height="34" alt="image" src="https://github.com/user-attachments/assets/b2311fd6-065a-42a9-8bb4-0c5efd1b9a9d" />
+
+Applied config
 
 
