@@ -1,0 +1,103 @@
+# Lab 3.1: Configuring NAT
+
+## Task 1: Switch dom0’s Netplan from a bridge back to a plain interface
+
+<img width="936" height="258" alt="image" src="https://github.com/user-attachments/assets/fc9610b6-1398-4759-bea5-d29a262d43cc" />
+
+Commented out the bridge and set dhcp4 to be yes on the interface.
+
+<img width="550" height="45" alt="image" src="https://github.com/user-attachments/assets/68393697-8630-4a50-8809-2c04d9c89dad" />
+
+Applied the config and then rebooted
+
+<img width="741" height="219" alt="image" src="https://github.com/user-attachments/assets/575f324b-672f-451e-bac2-baa15a1f63a9" />
+
+Can see now the ip is now on the interface rather than the bridge
+
+## Task 2: Enable IP forwarding persistently
+
+<img width="935" height="419" alt="image" src="https://github.com/user-attachments/assets/3f49c436-8451-4235-b2af-a8690d2eae7c" />
+
+Uncommented to allow for IP forwarding
+
+<img width="433" height="50" alt="image" src="https://github.com/user-attachments/assets/0c66b9c1-063c-4793-acc1-b1effc1ae63f" />
+
+Verified that it worked
+
+## Task 3: Add the masquerade rule
+
+<img width="659" height="129" alt="image" src="https://github.com/user-attachments/assets/3e38ef86-0908-416c-8bd4-4d05b58526dc" />
+
+Lets guest VMs reach external networks via dom0.
+
+## Task 4: Make the rule survive a reboot
+
+<img width="653" height="317" alt="image" src="https://github.com/user-attachments/assets/b5ef184e-3772-4e77-bbf2-b8771565356f" />
+
+Installed packed to allow ip tables to be persistent
+
+<img width="664" height="51" alt="image" src="https://github.com/user-attachments/assets/fa7e8e2f-eee5-4e81-90a3-e9d10672ca11" />
+
+## Part 4 - Point the guest at NAT
+
+```
+#!/bin/bash
+
+# Load Xen’s common virtual interface functions and variables
+. /etc/xen/scripts/vif-common.sh
+
+# Define the private network used by DomU guests
+SUBNET="192.168.5.0/24"
+
+# Define Dom0’s IP address on the private DomU network (acts as the gateway)
+ROUTER_IP="192.168.5.1"
+
+case "$command" in
+    online)
+        # Bring the virtual interface up so it can transmit and receive packets
+        ip link set "$dev" up
+
+        # Assign the router IP address to the Dom0 side of the virtual interface
+        ip addr add "$ROUTER_IP"/24 dev "$dev"
+
+        # Enable IPv4 packet forwarding so Dom0 can route traffic from DomU
+        echo 1 > /proc/sys/net/ipv4/ip_forward
+
+        # Check whether a NAT rule already exists; if not, add a MASQUERADE rule
+        # to translate DomU private IP addresses when accessing external networks
+        iptables -t nat -C POSTROUTING -s "$SUBNET" ! -d "$SUBNET" -j MASQUERADE 2>/dev/null || \
+            iptables -t nat -A POSTROUTING -s "$SUBNET" ! -d "$SUBNET" -j MASQUERADE
+        ;;
+
+    offline)
+        # Actions performed when Xen removes the virtual interface
+
+        # Disable the virtual interface
+        ip link set "$dev" down
+        ;;
+
+esac
+
+# Exit successfully
+exit 0
+```
+
+<img width="952" height="187" alt="image" src="https://github.com/user-attachments/assets/ca1d2220-74af-4f02-98dd-47e43ea5058e" />
+
+Added the script above
+
+<img width="540" height="27" alt="image" src="https://github.com/user-attachments/assets/0d7639fb-f007-4855-9970-724deba65a30" />
+
+Made script executable
+
+## Task 5: Update the guest’s vif line
+
+<img width="936" height="318" alt="image" src="https://github.com/user-attachments/assets/ef06692f-c5c9-412b-a82e-5ae0e901d7dd" />
+
+Modified clone1 config so that it uses the script in vif line
+
+<img width="589" height="63" alt="image" src="https://github.com/user-attachments/assets/74cb5c2d-7e1c-4e11-bfff-62f1c2e42b6b" />
+
+To start the guest had to create the volume
+
+
