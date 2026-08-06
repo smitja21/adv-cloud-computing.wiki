@@ -178,20 +178,20 @@ Guess 1 works as expected off the bridge
 ### 1. Bridging vs NAT
 
 **How does a guest get its address?**
-- **Bridging:**
-- **NAT:**
+- **Bridging:** From the physical LAN by DHCP
+- **NAT:** Uses it's own local static ip
 
 **Is the guest reachable from the LAN?**
-- **Bridging:**
-- **NAT:**
+- **Bridging:** The guest appears like a normal device and can be accessed directly. 
+- **NAT:** No. because the guest is hidden behind dom0.
 
 **Where does the security boundary sit?**
-- **Bridging:**
-- **NAT:**
+- **Bridging:** The guest is exposed directly to the LAN, must provide much of its own security.
+- **NAT:** The security boundary is at dom0, which controls traffic entering and leaving the private network.
 
 **When would you deliberately choose each?**
-- **Bridging:**
-- **NAT:**
+- **Bridging:** When the VM needs to behave like a normal machine on the network.
+- **NAT:** When the VM only needs outbound internet access and you need better isolation.
 
 ---
 
