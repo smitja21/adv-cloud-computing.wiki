@@ -199,15 +199,15 @@ Guess 1 works as expected off the bridge
 
 **What does enabling IP forwarding do?**
 
-> _Your answer:_
+It allows packets to be routed through dom0, to pass traffic out to the external network.
 
 **What does the NAT (MASQUERADE) rule do?**
 
-> _Your answer:_
+It rewrites the source IP address of packets leaving the private network, so they appear to come from dom0's public interface. Return traffic is then translated back to the correct guest.
 
 **Why is IP forwarding alone not enough for a guest with a private IP address to access the internet?**
 
-> _Your answer:_
+Because the guest has a private IP it's unable to communicate out on the network, NAT fixes this by translating its private address into dom0's public address.
 
 ---
 
@@ -215,11 +215,11 @@ Guess 1 works as expected off the bridge
 
 **Why is outbound-only NAT a useful security default?**
 
-> _Your answer:_
+It allows guests to initiate outbound connections while blocking unsolicited inbound connections by default. This reduces the attack surface and helps protect guests from direct access.
 
 **What must you deliberately configure to make a service inside a NATed guest accessible from outside?**
 
-> _Your answer:_
+You must configure port forwarding (DNAT) or another explicit forwarding rule in dom0 to direct incoming traffic to the guest.
 
 ---
 
@@ -227,8 +227,8 @@ Guess 1 works as expected off the bridge
 
 **Why is the masquerade (NAT) rule configured in dom0 instead of inside the guest?**
 
-> _Your answer:_
+Dom0 is the system that connects both the private guest network and the external network, so it performs the routing and address translation for all guests. The guest has no direct connection to the external network.
 
 **Why is enforcing the security boundary below the guest stronger than relying on a firewall running inside the guest?**
 
-> _Your answer:_
+Security controls in dom0 cannot be easily changed by software running inside the guest. Even if a guest is compromised or misconfigured, dom0 still controls what network traffic is allowed, providing stronger isolation and centralized enforcement.
