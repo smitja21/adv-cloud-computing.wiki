@@ -96,12 +96,12 @@ why it belongs on that side of the virtualisation boundary.
 
 | Operation | Where? (dom0 / guest) | Why does it belong there? |
 |---|---|---|
-| `lvcreate` |  |  |
-| Editing the diskspec |  |  |
-| `fdisk` |  |  |
-| `mkfs.ext4` |  |  |
-| `mount` |  |  |
-| Editing `fstab` |  |  |
+| `lvcreate` | dom0 | Creates the logical volume that provides storage for the guest. |
+| Editing the diskspec | dom0 | The diskspec defines which storage is presented/attached to the guest. |
+| `fdisk` | guest | Partitions the disk as seen by the guest OS. |
+| `mkfs.ext4` | guest | Creates the ext4 filesystem that the guest will use. |
+| `mount` | guest | Mounts the filesystem so it can be accessed by the guest OS. |
+| Editing `fstab` | guest | Configures the guest OS to automatically mount the filesystem at boot. |
 
 ### Answer
 
