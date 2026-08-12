@@ -59,6 +59,14 @@ Ran: `sudo cat /var/log/xen-tools/lab41img.log`
 
 ## Task 10: Build a Debian-based guest
 
+Created with `sudo xen-create-image --hostname=lab41img-deb --lvm=ubuntu-vg --dist=buster --mirror=http://archive.debian.org/debian --memory=512M --dhcp`
+
+<img width="530" height="716" alt="image" src="https://github.com/user-attachments/assets/99f17413-2c9f-4117-8e62-bcfc5974b27b" />
+
+<img width="516" height="217" alt="image" src="https://github.com/user-attachments/assets/6dda1556-a965-429a-8a24-c0853ec246fd" />
+
+Logged in with the root user
+
 ## Task 11: List every Xen-Tools-managed image
 
 <img width="361" height="449" alt="image" src="https://github.com/user-attachments/assets/99df13f4-e01b-4950-ac60-b5c8382041c5" />
