@@ -18,18 +18,44 @@ Installed xen-tools, was already installed
 
 ## Task 3: Run xen-create-image
 
-`sudo xen-create-image --hostname=lab41img --lvm=ubuntu-vg --dist=trusty --memory=512M --dhcp`
+<img width="866" height="767" alt="image" src="https://github.com/user-attachments/assets/193d93c8-2617-47a3-8e14-20f2a569b387" />
 
-<img width="746" height="870" alt="image" src="https://github.com/user-attachments/assets/4cfa7a2e-d19e-4ee7-97bb-2faf0591b2d4" />
+Ran bionic instead, since trusty's filesystem was formatted by dom0's modern e2fsprogs with ext4 features (64bit, metadata_csum) that trusty's old kernel/initramfs couldn't recognise, causing false "disk errors" on every boot even though fsck confirmed the disk was clean. Bionic's tooling is new enough to be compatible with dom0's defaults, avoiding the issue.
 
+```
+
+```
 ## Task 4: Verify the disk: LVM volumes
 
-<img width="747" height="155" alt="image" src="https://github.com/user-attachments/assets/c843d67e-76cc-4b53-a97f-6287aff7f1a1" />
+<img width="772" height="205" alt="image" src="https://github.com/user-attachments/assets/e2ee9422-8af1-4282-a608-b8258ad52b65" />
 
 ## Task 5: Verify the configuration: the guest’s .cfg file
 
-<img width="556" height="796" alt="image" src="https://github.com/user-attachments/assets/c7e58e9a-66e4-468f-8320-eea7163fbcbb" />
+<img width="532" height="806" alt="image" src="https://github.com/user-attachments/assets/fa197716-b3e5-40af-afd2-b59079acc13d" />
 
 ## Task 6: Verify the OS: boot the guest and log in
+
+<img width="614" height="481" alt="image" src="https://github.com/user-attachments/assets/9188b9ef-2e02-4524-bb7f-f454f3a0bda6" />
+
+It worked!!
+
+<img width="487" height="182" alt="image" src="https://github.com/user-attachments/assets/eba4ade0-518d-4b95-a7d7-9232de4ecbb8" />
+
+Did an extra ping to verify internet connection in guest 
+
+## Task 7: Review the build log
+
+Ran: `sudo cat /var/log/xen-tools/lab41img.log`
+
+<img width="885" height="383" alt="image" src="https://github.com/user-attachments/assets/df156239-47f9-49d9-8e56-0219278c1bc5" />
+
+## Task 8: Inspect the Xen-Tools configuration file
+
+<img width="874" height="110" alt="image" src="https://github.com/user-attachments/assets/46d6c66a-b376-4481-a183-6886600892f0" />
+
+## Task 9: See which distributions are available
+
+<img width="870" height="162" alt="image" src="https://github.com/user-attachments/assets/920c3b6f-562f-460a-9c5f-cfca20a7ffe7" />
+
 
 
