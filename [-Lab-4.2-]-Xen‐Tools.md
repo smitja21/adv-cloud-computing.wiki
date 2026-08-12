@@ -57,5 +57,36 @@ Ran: `sudo cat /var/log/xen-tools/lab41img.log`
 
 <img width="870" height="162" alt="image" src="https://github.com/user-attachments/assets/920c3b6f-562f-460a-9c5f-cfca20a7ffe7" />
 
+## Task 10: Build a Debian-based guest
 
+## Task 11: List every Xen-Tools-managed image
+
+<img width="361" height="449" alt="image" src="https://github.com/user-attachments/assets/99df13f4-e01b-4950-ac60-b5c8382041c5" />
+
+## Task 12: Update an offline guest
+
+<img width="881" height="509" alt="image" src="https://github.com/user-attachments/assets/fcc5b9ef-a299-433e-ade5-b42bb2a43218" />
+
+The offline update mostly succeeded, but rsyslog's post-install script failed because it tried to restart the service — something that requires a running init system and /dev/pts, neither of which exist in an offline chroot. This left the package half-configured until the guest was booted for real and dpkg --configure -a was run to finish the setup.
+
+<img width="882" height="240" alt="image" src="https://github.com/user-attachments/assets/5a837455-5a55-4b1c-8922-50dd23723b8d" />
+
+Upgraded packages manually 
+
+## Task 13: Delete a guest image
+
+<img width="878" height="249" alt="image" src="https://github.com/user-attachments/assets/f5bcd89f-bc7a-4fb6-ac77-13e369f5cdcf" />
+
+## Reflection
+
+### 1. Manual vs. Automated Guest Creation
+
+
+### 2. What debootstrap Does
+
+
+### 3. Option Precedence: Command Line vs. Config File vs. Defaults
+
+
+### 4. Why xen-delete-image Matters
 
