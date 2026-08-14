@@ -88,13 +88,19 @@ Upgraded packages manually
 ## Reflection
 
 ### 1. Manual vs. Automated Guest Creation
-
+Manual meant you had to do everything yourself: set up the storage, install the OS, and write the config file. With the automated process, there's less chance of human error, but you can't see as much of what's going on in the backend. This actually happened to me with the trusty build, the tool picked settings I couldn't see, and the problem only showed up when I tried to boot the guest.
 
 ### 2. What debootstrap Does
+debootstrap installs a Linux system into a folder or disk, without needing a normal interactive installer. It downloads the packages from a mirror and sets up just enough for the system to boot.
 
+Since this download happens inside the xen-create-image command, if dom0 has no internet or the mirror is wrong, it just looks like xen-create-image failed. It doesn't display a clear message like "network problem," you have to know that debootstrap needs internet access to figure that out.
 
 ### 3. Option Precedence: Command Line vs. Config File vs. Defaults
+If you type a flag, that wins. If you don't, it checks the config file. If the config file doesn't say anything either, it uses whatever is built into the tool.
 
+Example from this lab: I never typed --size when creating lab41img, but it still got a 4G disk. That value came from the config file (xen-tools.conf), not a flag, not a hidden default.
 
 ### 4. Why xen-delete-image Matters
+If you just delete the .cfg file yourself, the actual disk (the LVM volumes) stays behind. It's now just sitting there taking up space with nothing pointing to it.
 
+xen-delete-image removes both the config file and the LVM volumes together, so nothing gets left behind by accident. Task 13 showed this, after deleting lab41img-deb, running lvs confirmed the volumes were actually gone too.
