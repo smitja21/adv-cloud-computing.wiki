@@ -44,34 +44,34 @@ VPC: vpc-05d5b4da56db2b790
 Elastic IP: – *(none allocated)*. IPv6: – *(none)*. Monitoring: disabled. IMDSv2: required. Instance ARN: `arn:aws:ec2:us-east-1:913086234043:instance/i-003ab150e2f44a972`.
 
 ### A3 – From console fields to CLI parameters (Reflection)
-
+ 
 **1. What defaults did the wizard fill in for you (VPC, subnet, AZ, root volume size, public IP), and what could go wrong accepting each blindly in production?**
-
-
-
+ 
+- **VPC** (default VPC) — no real network segmentation; everything shares one flat network.
+- **Subnet/AZ** (`us-east-1d`) — single AZ, no redundancy if that AZ goes down.
+- **Root volume** (8 GiB gp3) — could be too small or wrong performance tier for a real workload.
+- **Public IP** (auto-assigned) — puts the instance directly on the internet, larger attack surface than needed.
 **2. Which IP (public or private) stays correct after a stop/start, and why does that matter?**
+ 
+The **private IP** (`172.31.20.15`) stays the same; the **public IP** changes on every stop/start unless you use an Elastic IP. Anything hard-coding the public IP (scripts, DNS) breaks after a restart.
+ 
+**3. The console lists the root volume as a separate `vol-` resource with its own ID. What does this indicate about the relationship between an instance and its storage? Relate your answer to how storage persistence was configured in your Xen setup.**
 
-
-
-**3. What does the separate `vol-` resource tell you about the instance/storage relationship? Relate it to your Xen setup.**
-
-
+The instance and its disk are separate, independently-managed resources — the EBS volume (`vol-0e22cc66dcbbdc1b3`) has its own lifecycle and can outlive or be detached from the instance. Same idea as the Xen labs, where each guest's disk was a separate LVM volume on dom0, not part of the VM itself.
 
 ---
-
+ 
 ## Part B – Connect to Your VM
-
+ 
 ### Step 1/2: Connect over SSH (.pem or PuTTY)
 
-<img width="" height="" alt="" src="" />
-
-
+<img width="775" height="340" alt="image" src="https://github.com/user-attachments/assets/56760297-391c-4be8-bfe3-22ef6518e3c2" />
 
 ### Step 3: Query the instance metadata service
 
-<img width="" height="" alt="" src="" />
+<img width="912" height="776" alt="image" src="https://github.com/user-attachments/assets/a8f99d21-c21a-4c90-99df-9a1fa6731795" />
 
-
+<img width="926" height="343" alt="image" src="https://github.com/user-attachments/assets/9f13e7f2-1c43-42a7-ad79-0ddca48c2722" />
 
 ---
 
@@ -79,15 +79,15 @@ Elastic IP: – *(none allocated)*. IPv6: – *(none)*. Monitoring: disabled. IM
 
 ### Step 4: Install the AWS CLI
 
-<img width="" height="" alt="" src="" />
+<img width="902" height="89" alt="image" src="https://github.com/user-attachments/assets/43268763-c784-47c1-a033-885a71b4b555" />
 
-
+Was preinstalled
 
 ### Step 5: Give the CLI your credentials
 
-<img width="" height="" alt="" src="" />
+<img width="1124" height="171" alt="image" src="https://github.com/user-attachments/assets/3a170c80-4587-4f81-be68-2b5cd94e83b5" />
 
-
+<img width="1105" height="116" alt="image" src="https://github.com/user-attachments/assets/a216d920-3666-4642-8d04-667b19f1a88a" />
 
 ### Step 6: Inspect the config/credentials files, then verify
 
