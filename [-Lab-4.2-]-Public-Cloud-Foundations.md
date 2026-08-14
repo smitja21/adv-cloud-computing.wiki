@@ -91,15 +91,14 @@ Was preinstalled
 
 ### Step 6: Inspect the config/credentials files, then verify
 
-<img width="" height="" alt="" src="" />
-
+<img width="1115" height="290" alt="image" src="https://github.com/user-attachments/assets/75166afa-0125-4ec3-9632-04808c1655a7" />
 
 
 ### Step 7: Read your instance's attributes back a third way (CLI)
 
-<img width="" height="" alt="" src="" />
+<img width="1048" height="185" alt="image" src="https://github.com/user-attachments/assets/680cd7a3-74d6-4df7-8eca-d0d3102b5fa4" />
 
-
+The root device name, such as /dev/xvda, is the virtual disk containing the guest's root filesystem. It matches the xvda device used in the Xen guest configuration.
 
 ---
 
@@ -111,21 +110,27 @@ Was preinstalled
 
 **Q1. What does the policy allow, and what does it explicitly deny?**
 
-
+Allows the EC2 actions used throughout this lab — launching instances, creating/attaching security groups, describing instances. Explicitly **denies** `iam:GetPolicy` — trying to open `VocLabPolicy1` (`Pvoclabs1`) itself returned an AccessDenied error citing an explicit deny, so my role can't even read its own attached policy documents. Likely there to stop students from inspecting or tampering with the account's guardrail policies.
 
 ### Task 4: See the same identity information from the CLI
-
-<img width="" height="" alt="" src="" />
-
+ 
+```
+$ aws iam list-users
+{
+    "Users": []
+}
+ 
+$ aws sts get-caller-identity
+{
+    "UserId": "AROA5JGBOHW5THEOS4DCL:user4376798=Joshua_Smith",
+    "Account": "913086234043",
+    "Arn": "arn:aws:sts::913086234043:assumed-role/voclabs/user4376798=Joshua_Smith"
+}
+```
+ 
 **Q2. Does it match the console? Note any differences or refusals.**
-
-
-
-### Challenge Task: Retrieve a policy document with the CLI
-
-<img width="" height="" alt="" src="" />
-
-
+ 
+Empty list from `list-users` — matches the console, which also shows no IAM users. `get-caller-identity` confirms why: the ARN ends in `assumed-role/voclabs/...`, not `user/...`, so I'm operating as an assumed role (`LabRole`, via `voclabs`), not a classic IAM user. That's also why there's no username to run `list-attached-user-policies` against — `get-caller-identity` is the correct way to see the identity I actually hold.
 
 ---
 
@@ -133,33 +138,54 @@ Was preinstalled
 
 ### Step 8: Create a key pair
 
-<img width="" height="" alt="" src="" />
-
-
+<img width="554" height="126" alt="image" src="https://github.com/user-attachments/assets/e9d9c522-2854-4a3e-b613-c1eea9cec513" />
 
 ### Step 9: Find a current Amazon Linux AMI ID
 
-<img width="" height="" alt="" src="" />
+<img width="557" height="166" alt="image" src="https://github.com/user-attachments/assets/a010470f-0028-492a-9e34-1d56f96787ba" />
 
-
+ami-0bdc7d025135d7b49
 
 ### Step 10: Launch the instance via the CLI
 
-<img width="" height="" alt="" src="" />
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 run-instances \
+  --image-id ami-0bdc7d025135d7b49 \
+  --instance-type t3.micro \
+  --key-name ab12-labkey \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=ab12-cli-web}]' \
+  --query 'Instances[0].InstanceId' \
+  --output text
+i-06f707a6a745d1f6c
+```
 
 
 
 ### Step 11: Check instance status and get its public IP
 
-<img width="" height="" alt="" src="" />
-
-
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 describe-instances \
+  --instance-ids i-06f707a6a745d1f6c \
+  --query 'Reservations[0].Instances[0].[State.Name,PublicIpAddress]' \
+  --output text
+running 54.160.176.79
+```
 
 ### Challenge Task: Match your console instance exactly
 
-<img width="" height="" alt="" src="" />
-
-
+```
+aws ec2 run-instances \
+  --image-id ami-0bdc7d025135d7b49 \
+  --instance-type t3.micro \
+  --key-name JS-console-key \
+  --subnet-id subnet-03595e566b8263b72 \
+  --security-group-ids sg-049e0cc8317b7d124 \
+  --associate-public-ip-address \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=JS-console-web}]' \
+  --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=8,VolumeType=gp3,DeleteOnTermination=true}' \
+  --query 'Instances[0].InstanceId' \
+  --output text
+```
 
 ---
 
@@ -167,19 +193,75 @@ Was preinstalled
 
 ### Step 12: Find your public IP and create a scoped security group
 
-<img width="" height="" alt="" src="" />
+```
+[ec2-user@ip-172-31-20-15 ~]$ curl -s https://checkip.amazonaws.com
+13.217.229.115
 
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 create-security-group \
+  --group-name ab12-cli-sg \
+  --description "Lab - SSH from my IP only" \
+  --query 'GroupId' \
+  --output text
+sg-0200681824e290479
+[ec2-user@ip-172-31-20-15 ~]$
+```
+
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 authorize-security-group-ingress \
+  --group-id sg-0200681824e290479 \
+  --protocol tcp \
+  --port 22 \
+  --cidr 13.217.229.115/32
+{
+    "Return": true,
+    "SecurityGroupRules": [
+        {
+            "SecurityGroupRuleId": "sgr-0c28c85eedb95b2d0",
+            "GroupId": "sg-0200681824e290479",
+            "GroupOwnerId": "913086234043",
+            "IsEgress": false,
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIpv4": "13.217.229.115/32",
+            "SecurityGroupRuleArn": "arn:aws:ec2:us-east-1:913086234043:security-group-rule/sgr-0c28c85eedb95b2d0"
+        }
+    ]
+}
+[ec2-user@ip-172-31-20-15 ~]$
+```
 
 
 ### Step 13: Attach the security group to your instance
 
-<img width="" height="" alt="" src="" />
-
-
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 modify-instance-attribute \
+  --instance-id i-06f707a6a745d1f6c \
+  --groups sg-0200681824e290479
+[ec2-user@ip-172-31-20-15 ~]$
+```
 
 ### Step 14: Connect over SSH
 
-<img width="" height="" alt="" src="" />
+```
+[ec2-user@ip-172-31-20-15 ~]$ ssh -i ab12-labkey.pem ec2-user@54.160.176.79
+The authenticity of host '54.160.176.79 (54.160.176.79)' can't be established.
+ED25519 key fingerprint is SHA256:0bwzlyz0nyDqpdBbSYEl88bzPEW3qprXdhvVviOW4Rk.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '54.160.176.79' (ED25519) to the list of known hosts.
+   ,     #_
+   ~\_  ####_        Amazon Linux 2023
+  ~~  \_#####\
+  ~~     \###|
+  ~~       \#/ ___   https://aws.amazon.com/linux/amazon-linux-2023
+   ~~       V~' '->
+    ~~~         /
+      ~~._.   _/
+         _/ _/
+       _/m/'
+[ec2-user@ip-172-31-25-183 ~]$
+```
 
 
 
@@ -189,15 +271,57 @@ Was preinstalled
 
 ### Task 5: Tag your resources consistently
 
-<img width="" height="" alt="" src="" />
-
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 create-tags \
+  --resources i-003ab150e2f44a972 i-06f707a6a745d1f6c \
+  --tags Key=Name,Value=JS-web Key=Owner,Value=JS Key=Lab,Value=lab4-foundations
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 create-tags \
+  --resources sg-049e0cc8317b7d124 sg-0200681824e290479 \
+  --tags Key=Name,Value=JS-sg Key=Owner,Value=JS Key=Lab,Value=lab4-foundations
+[ec2-user@ip-172-31-20-15 ~]$
+```
 
 
 ### Step 15: Tear everything down
 
-<img width="" height="" alt="" src="" />
+```
+[ec2-user@ip-172-31-20-15 ~]$ aws ec2 terminate-instances \
+  --instance-ids i-06f707a6a745d1f6c i-003ab150e2f44a972
+{
+    "TerminatingInstances": [
+        {
+            "InstanceId": "i-06f707a6a745d1f6c",
+            "CurrentState": {
+                "Code": 32,
+                "Name": "shutting-down"
+            },
+            "PreviousState": {
+                "Code": 16,
+                "Name": "running"
+            }
+        },
+        {
+            "InstanceId": "i-003ab150e2f44a972",
+            "CurrentState": {
+                "Code": 32,
+                "Name": "shutting-down"
+            },
+            "PreviousState": {
+                "Code": 16,
+                "Name": "running"
+            }
+        }
+    ]
+}
+[ec2-user@ip-172-31-20-15 ~]$ client_loop: send disconnect: Connection reset
 
+C:\Users\smith\Downloads>
+```
+But I couldn't run anything more inside the VM since it was shut down
 
+<img width="989" height="433" alt="image" src="https://github.com/user-attachments/assets/d88fc97f-2b88-458c-bfc9-70699d575804" />
+
+<img width="1633" height="543" alt="image" src="https://github.com/user-attachments/assets/9b15a6b3-b597-44dc-8954-68c48814bf2f" />
 
 ---
 
@@ -207,20 +331,22 @@ Was preinstalled
 
 **What would have gone wrong opening port 22 to `0.0.0.0/0` instead of your own IP?**
 
-
+Opening port 22 to `0.0.0.0/0` would allow anyone on the internet to attempt an SSH connection to the instance. This increases the risk of brute-force attacks and exploitation of SSH vulnerabilities. Restricting it to my own IP means only my connection can reach SSH.
 
 ### 2. The default VPC
 
 **What might a "default" VPC be hiding or deciding for you?**
 
-
+A default VPC hides decisions such as the VPC, subnet, Availability Zone, routing, internet gateway and IP addressing. This is convenient for testing, but in production blindly accepting these defaults could lead to poor network segmentation, unnecessary public access and a lack of redundancy.
 
 ### 3. Console vs CLI
 
 **Which took longer the first time, which would take longer the tenth time, and what does that tell you?**
 
-
+The console took longer the first time because there were many settings to understand and configure. The CLI was more efficient once I knew the required parameters. By the tenth time, the CLI would be much faster because the commands can be reused and scripted. This shows that the console is useful for learning and exploring, while the CLI is better for repeatable and automated work.
 
 ### 4. CLI on the instance vs on your laptop
 
 **One security advantage, one practical disadvantage.**
+
+A security advantage is that the AWS CLI and credentials can be kept within the controlled cloud environment rather than stored on my personal laptop. A practical disadvantage is that if the instance is terminated or becomes unavailable, I lose the environment I was using to run the CLI commands.
