@@ -611,3 +611,25 @@ echo "==> Torn down."
 <img width="871" height="213" alt="image" src="https://github.com/user-attachments/assets/5b751516-c20f-4f3f-b5d2-b946b93d6f2e" />
 
 Script worked
+
+## Reflection
+
+### 1. Console vs. script at scale (3 regions × 4 envs = 12 stacks)
+Script. Console = not repeatable, not diffable, too slow at scale. Script still lacks a dependency graph/state — at this scale you'd actually want Terraform, but between just these two, script wins.
+
+### 2. Half-failed script → orphaned resources
+IDs only exist as shell variables until the final write to `cli-ids.env`. Crash mid-run = resources created but never recorded — orphaned, still billing, invisible to any tooling. This is why IaC tools write state incrementally, after each resource, not at the end.
+
+### 3. Destroy dependency order
+- Instances → before subnets/SGs (ENIs block deletion)
+- NAT gateway deleted → before EIP release and before public subnet deletion
+- `DB_SG` (references `WEB_SG`) deleted → before `WEB_SG`
+- Subnets → before route tables (subnet delete clears the association)
+- IGW detached → before deleted
+- VPC → last
+
+Terraform infers this graph from resource references in config and reverses the topological sort for destroy. I had to know AWS's constraints and hardcode the order manually.
+
+## Task 4: Remove everything, in the right order
+
+<img width="516" height="171" alt="image" src="https://github.com/user-attachments/assets/a3799a02-c718-48e1-82f4-daf347a02b78" />
