@@ -504,3 +504,110 @@ echo "==> Done. Web tier: http://${WEB_IP}"
 <img width="583" height="475" alt="image" src="https://github.com/user-attachments/assets/5cda2b1a-7320-4773-8dde-4cd9c7601971" />
 
 Script confirmed working
+
+## Task 3: Write destroy-vpc.sh
+
+```
+#!/bin/bash
+# destroy-vpc.sh - tear down what deploy-vpc.sh built
+#
+# Usage:
+#   ./destroy-vpc.sh [prefix]
+#
+# Reads back <prefix>-ids.env (written by deploy-vpc.sh) and deletes every
+# resource in dependency-safe order. Same credential/region prerequisites
+# as deploy-vpc.sh apply here.
+
+set -euo pipefail
+
+PREFIX="${1:-cli}"
+ENV_FILE="${PREFIX}-ids.env"
+
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "ERROR: ${ENV_FILE} not found. Pass the same prefix you deployed with." >&2
+  exit 1
+fi
+
+echo "==> Tearing down stack '${PREFIX}' using ${ENV_FILE}"
+source "$ENV_FILE"
+
+# ---------------------------------------------------------------------------
+# 1. Instances (must be gone before subnets/security groups can be deleted)
+# ---------------------------------------------------------------------------
+echo "==> Terminating instances: $WEB_ID $DB_ID"
+aws ec2 terminate-instances --instance-ids "$WEB_ID" "$DB_ID" >/dev/null
+aws ec2 wait instance-terminated --instance-ids "$WEB_ID" "$DB_ID"
+
+# ---------------------------------------------------------------------------
+# 2. NAT gateway, then the EIP it was using
+#    (NAT deletion is asynchronous - wait for it to fully clear before the
+#    EIP can be released and before the public subnet can be deleted)
+# ---------------------------------------------------------------------------
+echo "==> Deleting NAT gateway: $NAT_ID"
+NAT_STATE=$(aws ec2 describe-nat-gateways --nat-gateway-ids "$NAT_ID" \
+  --query 'NatGateways[0].State' --output text 2>/dev/null || echo "not-found")
+
+if [[ "$NAT_STATE" == "available" ]]; then
+  aws ec2 delete-nat-gateway --nat-gateway-id "$NAT_ID" >/dev/null
+fi
+
+# No "nat-gateway-deleted" waiter on this CLI build - poll describe-nat-gateways instead.
+echo "    ...waiting for NAT gateway to finish deleting"
+while true; do
+  NAT_STATE=$(aws ec2 describe-nat-gateways --nat-gateway-ids "$NAT_ID" \
+    --query 'NatGateways[0].State' --output text 2>/dev/null || echo "deleted")
+  if [[ "$NAT_STATE" == "deleted" || "$NAT_STATE" == "None" || "$NAT_STATE" == "not-found" ]]; then
+    break
+  fi
+  echo "        state: $NAT_STATE ...still waiting"
+  sleep 10
+done
+
+echo "==> Releasing Elastic IP: $EIP_ALLOC"
+aws ec2 release-address --allocation-id "$EIP_ALLOC"
+
+# ---------------------------------------------------------------------------
+# 3. Security groups
+#    DB_SG holds the rules that reference WEB_SG as a source, so delete it
+#    first - that clears the reference and lets WEB_SG delete cleanly.
+# ---------------------------------------------------------------------------
+echo "==> Deleting security groups: $DB_SG $WEB_SG"
+aws ec2 delete-security-group --group-id "$DB_SG"
+aws ec2 delete-security-group --group-id "$WEB_SG"
+
+# ---------------------------------------------------------------------------
+# 4. Subnets
+#    Deleting a subnet automatically removes its route table association,
+#    so this must happen before the route tables are deleted.
+# ---------------------------------------------------------------------------
+echo "==> Deleting subnets: $PUB_A $PUB_B $PRIV_A $PRIV_B"
+aws ec2 delete-subnet --subnet-id "$PUB_A"
+aws ec2 delete-subnet --subnet-id "$PUB_B"
+aws ec2 delete-subnet --subnet-id "$PRIV_A"
+aws ec2 delete-subnet --subnet-id "$PRIV_B"
+
+# ---------------------------------------------------------------------------
+# 5. Route tables (now unassociated, safe to delete)
+# ---------------------------------------------------------------------------
+echo "==> Deleting route tables: $PUB_RT $PRIV_RT"
+aws ec2 delete-route-table --route-table-id "$PUB_RT"
+aws ec2 delete-route-table --route-table-id "$PRIV_RT"
+
+# ---------------------------------------------------------------------------
+# 6. Internet gateway
+# ---------------------------------------------------------------------------
+echo "==> Detaching and deleting Internet Gateway: $IGW_ID"
+aws ec2 detach-internet-gateway --internet-gateway-id "$IGW_ID" --vpc-id "$VPC_ID"
+aws ec2 delete-internet-gateway --internet-gateway-id "$IGW_ID"
+
+# ---------------------------------------------------------------------------
+# 7. VPC itself (only succeeds once everything above is gone)
+# ---------------------------------------------------------------------------
+echo "==> Deleting VPC: $VPC_ID"
+aws ec2 delete-vpc --vpc-id "$VPC_ID"
+
+echo "==> Torn down."
+```
+<img width="871" height="213" alt="image" src="https://github.com/user-attachments/assets/5b751516-c20f-4f3f-b5d2-b946b93d6f2e" />
+
+Script worked
