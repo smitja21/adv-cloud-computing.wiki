@@ -235,3 +235,10 @@ The function needs:
 copy_object() fails because the destination bucket does not exist. The error is caught by the except block, logged to CloudWatch, and then re-raised with raise, causing the Lambda invocation to fail.
 
 You would notice the failure by checking Lambda errors or CloudWatch logs.
+
+## Task 17: Tear everything down
+
+I used AI to generate a script do delete everything
+
+<img width="410" height="702" alt="image" src="https://github.com/user-attachments/assets/18ce4bdb-7da5-4a17-b327-95f6c7a3769b" />
+
