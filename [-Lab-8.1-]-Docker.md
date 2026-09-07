@@ -136,4 +136,54 @@ Rebuilt and ran:
 
 ## Task 16: Confirm Compose is available
 
+Had to run:
+
+```
+sudo apt update
+sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg \
+-o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+https://download.docker.com/linux/ubuntu \
+$(. /etc/os-release && echo ${UBUNTU_CODENAME:-$VERSION_CODENAME}) stable | \
+sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io \
+docker-buildx-plugin docker-compose-plugin
+```
+
+<img width="338" height="69" alt="image" src="https://github.com/user-attachments/assets/c498d747-0f9a-4bd3-a116-806fea34bc6c" />
+`
+
+## Task 17: Create the project layout
+
+<img width="490" height="47" alt="image" src="https://github.com/user-attachments/assets/0aa8a7d7-c96e-4d4c-8246-8100950e2cb0" />
+
+## Task 18: Write the backend service
+
+<img width="932" height="177" alt="image" src="https://github.com/user-attachments/assets/e1b0a90e-1473-4750-a68f-221bec8a899b" />
+
+<img width="927" height="152" alt="image" src="https://github.com/user-attachments/assets/88485d6d-5cee-4202-81bb-7954b1ede4ea" />
+
+## Task 19: Write the proxy service
+
+<img width="933" height="161" alt="image" src="https://github.com/user-attachments/assets/fe299805-6250-42da-86dd-8419fd064ed1" />
+
+## Task 20: Write docker-compose.yml
+
+<img width="933" height="222" alt="image" src="https://github.com/user-attachments/assets/fdeb0f0d-bb1d-4f3a-9572-c263deb6e1c9" />
+
+## Task 21: Bring the example up and down
+
+<img width="758" height="442" alt="image" src="https://github.com/user-attachments/assets/53ebc1a4-8dd6-4afb-8304-2a2a15e06f3b" />
+
+## Task 23: Remove everything you created
+
+<img width="902" height="186" alt="image" src="https://github.com/user-attachments/assets/aebd93e0-c3c4-45bf-9d35-9bffe8a517cc" />
+
+## Task 24: Reclaim disk space
+
+<img width="489" height="412" alt="image" src="https://github.com/user-attachments/assets/acc798c9-78f8-4588-acbf-51f272fbb5a7" />
 
