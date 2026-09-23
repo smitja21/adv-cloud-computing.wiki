@@ -359,3 +359,81 @@ spec:
 <img width="486" height="139" alt="image" src="https://github.com/user-attachments/assets/31111b9b-95cd-441c-a8c8-348b7257ca9b" />
 
 ## Task 22: Watch everything come up
+
+<img width="801" height="375" alt="image" src="https://github.com/user-attachments/assets/9b59db20-5867-44e8-9a99-82a3ce4136ba" />
+
+## Task 23: Confirm the Secret arrived, both ways
+
+<img width="943" height="317" alt="image" src="https://github.com/user-attachments/assets/fac78a0e-790d-427a-948f-8dc78236e660" />
+
+## Task 24: Confirm cluster DNS resolves the Service names
+
+<img width="506" height="85" alt="image" src="https://github.com/user-attachments/assets/b4b8646b-e0ac-4b78-b2e8-5e86b20d3aaf" />
+
+## Task 25: Access the application
+
+<img width="352" height="39" alt="image" src="https://github.com/user-attachments/assets/3e54dd07-523c-4829-a30e-d78757981f70" />
+
+<img width="1080" height="2424" alt="image" src="https://github.com/user-attachments/assets/9ca243dd-634c-4cad-a139-76353cc1a2ac" />
+
+## Task 26: Scale the web tier
+
+<img width="629" height="196" alt="image" src="https://github.com/user-attachments/assets/6ad9c53d-97be-45ad-b24e-41a0832dc4ee" />
+
+## Task 27: Drive some load and count which pods answered
+
+<img width="370" height="113" alt="image" src="https://github.com/user-attachments/assets/21f282d0-0d5d-46da-8a54-602ecc24bb5c" />
+
+## Task 28: Scale back down
+
+<img width="513" height="49" alt="image" src="https://github.com/user-attachments/assets/5ca0d52f-1100-43b7-90ed-743c9a81c5db" />
+
+## Task 29: Remove the Kubernetes resources
+
+<img width="686" height="379" alt="image" src="https://github.com/user-attachments/assets/1fd602cf-3d84-44f1-9a1c-588159d5c86a" />
+
+## Task 30: Destroy the AWS node
+
+<img width="458" height="40" alt="image" src="https://github.com/user-attachments/assets/742a83db-1618-4ece-91b9-8c918f8546b8" />
+
+<img width="658" height="478" alt="image" src="https://github.com/user-attachments/assets/bf34374f-0549-435d-af17-1168888d7cff" />
+
+## Relfection
+
+1. app.py connects to the hostname `redis` and never to an IP address. Explain the full chain of resolution: what publishes that name, what it resolves to, and why that answer stays valid when the Redis Pod is deleted and recreated.
+
+The Redis Service publishes the DNS name `redis`. Kubernetes DNS resolves `redis` to the Redis Service's ClusterIP. The Service forwards traffic to the Redis Pod. The ClusterIP stays the same when the Redis Pod is deleted and recreated because the Service exists independently of the Pod.
+
+2. Why is the web Service ClusterIP rather than NodePort? Give one security reason and one architectural reason.
+
+Security: ClusterIP keeps the web Service internal and prevents direct external access.
+
+Architectural: Nginx is the external entry point, while the web Service provides internal access and load balancing between Flask Pods.
+
+3. The Secret is exposed to the container as both an environment variable and a mounted file. Describe a concrete situation in which the file behaves better than the variable.
+
+A mounted file is better when the application needs to detect updated Secret values. Kubernetes can update the mounted file, while an environment variable normally keeps its original value until the container is restarted.
+
+4. What exactly would fail if selector.matchLabels in web-deployment.yaml said `app: web` but the selector on the web Service said `app: webapp`? Would the Pods run? Would Nginx return an error? Which command would identify the problem fastest?
+
+The Pods would still run because the Deployment selector is independent of the Service selector. However, the Service would have no matching Pods, so Nginx would have no backend and would return an error such as `502 Bad Gateway`.
+
+The fastest command is:
+
+`microk8s kubectl get endpoints web`
+
+5. Nginx is described as a load balancer in the original architecture diagram. Based on what you found in Part 5 and Stretch Goal 1, is that accurate? If not, what is doing the balancing, and what is Nginx genuinely contributing?
+
+Not exactly. The Kubernetes web Service is doing the balancing between the Flask replicas. Nginx acts as the external reverse proxy and entry point, forwarding incoming HTTP requests to the web Service.
+
+6. Contrast DaemonSet and Deployment. Why is a DaemonSet appropriate for Nginx here, and why would it be a poor choice for the Flask tier?
+
+A DaemonSet runs one Pod on each node, so it is appropriate for Nginx when each node should have an Nginx instance.
+
+A Deployment is better for Flask because Flask can be scaled independently by changing the number of replicas. A DaemonSet would tie the number of Flask Pods to the number of nodes.
+
+7. The web tier scaled from 2 to 5 replicas without breaking the request counter, but the Redis tier is fixed at 1 replica. What property of the web tier makes it safe to scale, and what would have to change before Redis could be?
+
+The web tier is stateless because the shared request-counter data is stored in Redis instead of inside the Flask Pods.
+
+Redis would need a replication or clustering setup that maintains consistent shared state before it could safely run multiple replicas.
