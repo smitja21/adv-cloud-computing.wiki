@@ -31,5 +31,103 @@ Had to reinstall docker and microk8s
 
 ## Task 3: Fetch the project and build the images
 
+I SCP'd the image from the local machine to my mgmt then to the k8's app machine
+
+<img width="597" height="927" alt="image" src="https://github.com/user-attachments/assets/a22b59de-ec49-490a-bdbd-78570007c54e" />
+
+## Task 4: Deploy the application
+
+<img width="564" height="285" alt="image" src="https://github.com/user-attachments/assets/d7e67398-ee02-429d-9192-407a5312974b" />
+
+<img width="1080" height="2424" alt="image" src="https://github.com/user-attachments/assets/781a0759-5b26-4e19-a704-1f4386a1a378" />
+
+## Task 7: Scrape your own application by hand
+
+<img width="911" height="699" alt="image" src="https://github.com/user-attachments/assets/048bdf76-8afd-4864-8cde-e8d437bd8139" />
+
+## Task 8: Generate some traffic and watch the numbers move
+
+<img width="852" height="490" alt="image" src="https://github.com/user-attachments/assets/acf28f7e-6b56-4ea8-b192-1f2f1cf2fcbd" />
+
+<img width="636" height="229" alt="image" src="https://github.com/user-attachments/assets/55ba8f09-ed08-462d-8e38-4fb4b799eca8" />
+
+## Task 9: Confirm the health endpoint is excluded
+
+<img width="928" height="213" alt="image" src="https://github.com/user-attachments/assets/f4cea752-f033-4afa-9fcb-a99a3feae368" />
+
+## Task 10: Stop the port-forward
+
+<img width="355" height="21" alt="image" src="https://github.com/user-attachments/assets/e4f90af5-d7d6-4c2c-a074-73ddf7e0e079" />
+
+## Task 11: Add the chart repository
+
+<img width="931" height="206" alt="image" src="https://github.com/user-attachments/assets/7288a4b2-5c9e-45c2-80b0-28a849a18f99" />
+
+## Task 12: Review the values file before installing
+
+<img width="618" height="781" alt="image" src="https://github.com/user-attachments/assets/a7726438-8b10-4025-be6a-894d6039ad0d" />
+
+## Task 13: Install the stack
+
+<img width="941" height="672" alt="image" src="https://github.com/user-attachments/assets/58b85e2d-06ca-40fd-baf2-53e78ecd986f" />
+
+## Task 14: Record what you installed
+
+```
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ kubectl -n monitoring get pods -w
+NAME                                                     READY   STATUS              RESTARTS   AGE
+alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2     Running             0          28s
+monitoring-grafana-844b678989-v7zn2                      0/3     ContainerCreating   0          37s
+monitoring-kube-prometheus-operator-7c5774b87-6dqwc      1/1     Running             0          37s
+monitoring-kube-state-metrics-6d8ffd8867-8lm9t           1/1     Running             0          37s
+monitoring-prometheus-node-exporter-2cb9q                1/1     Running             0          37s
+prometheus-monitoring-kube-prometheus-prometheus-0       1/2     Running             0          27s
+
+prometheus-monitoring-kube-prometheus-prometheus-0       1/2     Running             0          31s
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running             0          31s
 
 
+
+^Cubuntu@ip-172-31-42-64:~/k8s-monitoring$ helm list -n monitoring
+NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART                       APP VERSION
+monitoring      monitoring      1               2026-10-14 22:01:53.308286991 +0000 UTC deployed        kube-prometheus-stack-92.7.0v0.94.1
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ kubectl -n monitoring get deploy,statefulset,daemonset
+NAME                                                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/monitoring-grafana                    0/1     1            0           99s
+deployment.apps/monitoring-kube-prometheus-operator   1/1     1            1           99s
+deployment.apps/monitoring-kube-state-metrics         1/1     1            1           99s
+
+NAME                                                                    READY   AGE
+statefulset.apps/alertmanager-monitoring-kube-prometheus-alertmanager   1/1     91s
+statefulset.apps/prometheus-monitoring-kube-prometheus-prometheus       1/1     90s
+
+NAME                                                 DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+daemonset.apps/monitoring-prometheus-node-exporter   1         1         1       1            1           kubernetes.io/os=linux   100s
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$
+```
+
+## Task 15: Open the three user interfaces
+
+### Prometheus
+
+<img width="356" height="800" alt="image" src="https://github.com/user-attachments/assets/bcee10e6-084e-4e6c-9e52-fb878b28bd4d" />
+
+### Grafana (admin / labadmin)
+
+<img width="1080" height="2424" alt="image" src="https://github.com/user-attachments/assets/269b2a87-5b64-4b99-9000-2023cee57bef" />
+
+### Alertmanager
+
+<img width="1080" height="2424" alt="image" src="https://github.com/user-attachments/assets/fd8f19da-3c71-450f-988d-5ff137c57f29" />
+
+## Task 16: Look at the Targets page
+
+<img width="1080" height="2424" alt="image" src="https://github.com/user-attachments/assets/c211b70b-68e3-42c6-830e-fe90222b299f" />
+
+## Task 17: Look at the sidecar you already deployed
+
+<img width="453" height="781" alt="image" src="https://github.com/user-attachments/assets/8090c167-9dec-48ae-a067-5131514603d1" />
+
+## Task 18: Verify the exporter is translating
+
+<img width="899" height="138" alt="image" src="https://github.com/user-attachments/assets/9e0e4d0f-6260-4bfe-b1dd-46cbdbb7e7e7" />
