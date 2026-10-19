@@ -232,3 +232,113 @@ spec:
 <img width="948" height="985" alt="image" src="https://github.com/user-attachments/assets/cc3f3097-4f2c-4390-8da2-d22a38982cad" />
 
 ## Task 34: Read the alert rules
+
+<img width="612" height="434" alt="image" src="https://github.com/user-attachments/assets/b11891a8-da8c-4e1a-a9d1-5de39fcf6f5b" />
+
+Read alerting
+
+## Task 35: Apply the rules
+
+<img width="435" height="73" alt="image" src="https://github.com/user-attachments/assets/d377279f-b4e5-4f61-8c85-9d9c9c1256ac" />
+
+## Task 36: Make one fire
+
+<img width="503" height="169" alt="image" src="https://github.com/user-attachments/assets/f15b44d0-baa8-428a-99b4-556ea993261a" />
+
+<img width="948" height="424" alt="image" src="https://github.com/user-attachments/assets/e2771ede-c2c6-4f85-a76a-cb1a40365a12" />
+
+## Task 37: Make a different kind of alert fire
+
+<img width="482" height="27" alt="image" src="https://github.com/user-attachments/assets/70a13f46-943c-46fd-8c05-3d42ca9acc3b" />
+
+<img width="885" height="421" alt="image" src="https://github.com/user-attachments/assets/1bc8c7f7-bdfa-46e0-82b5-ba8c0ab0cb5b" />
+
+<img width="885" height="421" alt="image" src="https://github.com/user-attachments/assets/0cd9eb1b-a691-4cfa-882b-1fc4fc17d71a" />
+
+## Task 38: Run the self-check
+
+To get the final verify.sh to work we had to use ai to generate a script to replace wget with curl since wget isn't installed:
+
+```
+[ "$fail" -eq 0 ]
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ cp scripts/verify.sh scripts/verify.sh.bak
+cp: cannot create regular file 'scripts/verify.sh.bak': Permission denied
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ sudo !!
+sudo cp scripts/verify.sh scripts/verify.sh.bak
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ python3 - <<'PY'
+from pathlib import Path
+
+p = Path("scripts/verify.sh")
+s = p.read_text()
+
+start = s.index('echo "== Prometheus sees the targets =="')
+
+new = '''echo "== Prometheus sees the targets =="
+
+PROM_URL="http://localhost:30090"
+
+promq () {
+  # Query Prometheus through its host-accessible NodePort.
+  # $1 is a URL-encoded PromQL query.
+  curl -fsSG "$PROM_URL/api/v1/query" \\
+    --data-urlencode "query=$1" 2>/dev/null |
+    grep -q '"value"'
+}
+
+if curl -fsS "$PROM_URL/-/ready" >/dev/null 2>&1; then
+  check "demo targets are UP"          promq 'up{namespace="demo"}'
+  check "flask metrics in Prometheus"  promq 'flask_http_request_total'
+  check "custom metrics in Prometheus" promq 'webapp_redis_reachable'
+  check "redis metrics in Prometheus"  promq 'redis_up'
+  check "container metrics present"    promq 'container_memory_working_set_bytes{namespace="demo"}'
+  check "node metrics present"         promq 'node_memory_MemAvailable_bytes'
+  check "kube-state metrics present"   promq 'kube_deployment_status_replicas_ready{namespace="demo"}'
+  check "alert rules loaded"           bash -c 'curl -fsS "$1/api/v1/rules" | grep -q DemoTargetDown' _ "$PROM_URL"
+else
+  echo "  SKIP  Prometheus endpoint unavailable at $PROM_URL"
+fi
+
+echo
+echo "passed: $pass   failed: $fail"
+[ "$fail" -eq 0 ]
+'''
+
+p.write_text(s[:start] + new)
+print("Updated Prometheus verification section in", p)
+PY
+Updated Prometheus verification section in scripts/verify.sh
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$ ./scripts/verify.sh
+== application ==
+  PASS  namespace demo exists
+  PASS  deployment/web available
+  PASS  deployment/redis available
+  PASS  daemonset/nginx ready
+  PASS  redis pod has 2 containers
+== monitoring stack ==
+  PASS  monitoring namespace
+  PASS  prometheus running
+  PASS  grafana running
+  PASS  node-exporter running
+  PASS  kube-state-metrics running
+== scrape wiring ==
+  PASS  ServiceMonitor web
+  PASS  ServiceMonitor redis
+  PASS  PrometheusRule applied
+  PASS  web SM has release label
+  PASS  redis service exposes metrics
+== metrics actually exposed ==
+  PASS  web /metrics has flask series
+  PASS  redis exporter responds
+== Prometheus sees the targets ==
+  PASS  demo targets are UP
+  PASS  flask metrics in Prometheus
+  PASS  custom metrics in Prometheus
+  PASS  redis metrics in Prometheus
+  PASS  container metrics present
+  PASS  node metrics present
+  PASS  kube-state metrics present
+  PASS  alert rules loaded
+
+passed: 25   failed: 0
+ubuntu@ip-172-31-42-64:~/k8s-monitoring$
+```
