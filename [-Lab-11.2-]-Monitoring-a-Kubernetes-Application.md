@@ -10,11 +10,10 @@ Working in "terraform-k8s-app"
 
 <img width="945" height="579" alt="image" src="https://github.com/user-attachments/assets/a48991f9-561f-41a8-9ce5-04eaa9140487" />
 
-```
+```text
 Apply complete! Resources: 3 added, 0 changed, 0 destroyed.
 
 Outputs:
-```
 node_private_ip = "172.31.42.64"
 node_public_ip = "3.90.177.121"
 ```
@@ -132,30 +131,36 @@ ubuntu@ip-172-31-42-64:~/k8s-monitoring$
 
 <img width="899" height="138" alt="image" src="https://github.com/user-attachments/assets/9e0e4d0f-6260-4bfe-b1dd-46cbdbb7e7e7" />
 
-Task 19: Read and apply the ServiceMonitors
+## Task 19: Read and apply the ServiceMonitors
 
 monitoring/servicemonitor-web.yaml:
-```
+
+```yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-name: web
-namespace: demo
-labels:
-release: monitoring # <-- must match the Helm release name
+  name: web
+  namespace: demo
+  labels:
+    release: monitoring # <-- must match the Helm release name
 spec:
-namespaceSelector:
-matchNames: ["demo"]
-selector:
-matchLabels:
-app: web
-endpoints:
-- port: http # the NAME of the Service port, not its number
-path: /metrics
-interval: 15s
+  namespaceSelector:
+    matchNames: ["demo"]
+  selector:
+    matchLabels:
+      app: web
+  endpoints:
+    - port: http # the NAME of the Service port, not its number
+      path: /metrics
+      interval: 15s
 ```
+
 <img width="840" height="165" alt="image" src="https://github.com/user-attachments/assets/8eb8f406-887b-454a-9b90-358dddc35326" />
 
 ## Task 20: Confirm the targets appeared
 
 <img width="791" height="102" alt="image" src="https://github.com/user-attachments/assets/138c4fdd-2275-4cb0-9030-508fe0cd28c1" />
+
+## Task 21: Start with raw counters, and see why they are useless on their own
+
+
