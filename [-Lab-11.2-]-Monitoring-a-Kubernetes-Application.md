@@ -207,3 +207,27 @@ spec:
 
 ## Task 28: Confirm the data source
 
+<img width="959" height="991" alt="image" src="https://github.com/user-attachments/assets/f7099ae4-796b-483f-94dc-183018bb7ff7" />
+
+## Task 29: Explore the dashboards you already have
+
+<img width="959" height="991" alt="image" src="https://github.com/user-attachments/assets/43fcc6e8-6315-420a-b6e7-0d02dfd804d4" />
+
+## Task 30: Build a panel by hand & Task 31: Add a latency panel with three series
+
+<img width="883" height="323" alt="image" src="https://github.com/user-attachments/assets/d4c2c2e9-5ae9-4941-9efc-a48593f7efef" />
+
+## Task 32: Import the complete dashboard
+
+<img width="948" height="985" alt="image" src="https://github.com/user-attachments/assets/2b35c057-4a73-474f-a6a4-1419555fbf1c" />
+
+<img width="928" height="313" alt="image" src="https://github.com/user-attachments/assets/b8544884-e476-4e6f-8491-9e3501d6e7f4" />
+
+<img width="948" height="985" alt="image" src="https://github.com/user-attachments/assets/6cd76589-7f8a-4f91-90f1-357c8fbb6e7a" />
+
+## Task 33: Watch a failure appear on the dashboard
+
+<img width="894" height="42" alt="image" src="https://github.com/user-attachments/assets/4a51316d-a37d-49b0-b926-6d8dee3d5248" />
+
+<img width="948" height="985" alt="image" src="https://github.com/user-attachments/assets/cc3f3097-4f2c-4390-8da2-d22a38982cad" />
+
