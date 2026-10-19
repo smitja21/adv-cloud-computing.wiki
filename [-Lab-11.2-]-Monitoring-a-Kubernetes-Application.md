@@ -231,3 +231,4 @@ spec:
 
 <img width="948" height="985" alt="image" src="https://github.com/user-attachments/assets/cc3f3097-4f2c-4390-8da2-d22a38982cad" />
 
+## Task 34: Read the alert rules
