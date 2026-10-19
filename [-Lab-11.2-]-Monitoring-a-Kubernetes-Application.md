@@ -163,4 +163,47 @@ spec:
 
 ## Task 21: Start with raw counters, and see why they are useless on their own
 
+<img width="955" height="498" alt="image" src="https://github.com/user-attachments/assets/89261e60-3af4-4dd8-a56d-f669b5178622" />
+
+<img width="955" height="913" alt="image" src="https://github.com/user-attachments/assets/84589609-2eae-408b-8e47-03c5cf4df47a" />
+
+## Task 22: Aggregate across replicas
+
+<img width="955" height="913" alt="image" src="https://github.com/user-attachments/assets/e8423764-3131-4e47-b3c4-3c47867d5234" />
+
+<img width="955" height="913" alt="image" src="https://github.com/user-attachments/assets/5019d0e2-dee3-4667-a78a-cd58cb235985" />
+
+<img width="955" height="913" alt="image" src="https://github.com/user-attachments/assets/19816c48-a33d-4e5b-87e6-140bcbab6702" />
+
+## Task 23: Compute an error ratio
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/28c74ec2-605b-447d-9256-9be804a6e475" />
+
+<img width="844" height="174" alt="image" src="https://github.com/user-attachments/assets/045df5fd-3e3b-40bf-9b14-3fd8ad54018c" />
+
+## Task 24: Compute latency percentiles
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/9f359c5e-c3b0-4afd-ae58-5700d70b0054" />
+
+<img width="824" height="130" alt="image" src="https://github.com/user-attachments/assets/b59cfc8d-1f71-4d26-93f0-41abe11b4f3c" />
+
+## Task 25: Query your own business metrics
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/c84a9699-e3f0-41b4-85db-be7016e1a658" />
+
+## Task 26: CPU and memory per container
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/053116aa-136d-4418-8958-4c8bdb0c2f7f" />
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/4551c782-8905-4843-9e27-a00dd95c9070" />
+
+## Task 27: Cluster object state from kube-state-metrics
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/15af909e-a4a3-443a-bdb5-61b24db394d4" />
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/83769467-2f34-430d-ad28-7d07cd77482d" />
+
+<img width="959" height="913" alt="image" src="https://github.com/user-attachments/assets/672971c7-3055-417b-8ed0-38515bbec13d" />
+
+## Task 28: Confirm the data source
 
